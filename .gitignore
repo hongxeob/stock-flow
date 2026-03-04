@@ -1,0 +1,38 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# IDE - IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Spring Boot
+*.jar
+*.war
+*.ear
+HELP.md
+
+# Logs
+*.log
+logs/
+
+# Node
+node_modules/
+.next/
+.nuxt/
+dist/
+.env
+.env.local
+.env.production
+
+# Oh-my-claude internal state
+.omc/
