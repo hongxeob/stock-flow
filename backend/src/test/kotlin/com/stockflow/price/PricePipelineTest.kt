@@ -5,8 +5,6 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.kafka.test.context.EmbeddedKafka
 import org.springframework.test.context.TestPropertySource
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 
 @SpringBootTest
 @EmbeddedKafka(partitions = 10, topics = ["stock-prices"])

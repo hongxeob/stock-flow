@@ -9,7 +9,7 @@ import org.springframework.web.client.RestTemplate
 @Component
 class PricePoller(
     private val priceProducer: PriceProducer,
-    private val restTemplate: RestTemplate = RestTemplate(),
+    private val restTemplate: RestTemplate,
     @Value("\${alphavantage.api-key}") private val apiKey: String,
     @Value("\${alphavantage.base-url}") private val baseUrl: String,
     @Value("\${stockflow.tracked-symbols}") private val symbols: List<String>

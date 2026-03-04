@@ -5,9 +5,6 @@ import org.slf4j.LoggerFactory
 import org.springframework.data.redis.core.RedisTemplate
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
 
 @Service
 class RankingService(
@@ -42,11 +39,4 @@ class RankingService(
                 mapOf("rank" to index + 1, "userId" to (tuple.value ?: ""), "profitRate" to (tuple.score ?: 0.0))
             } ?: emptyList()
     }
-}
-
-@RestController
-@RequestMapping("/api/ranking")
-class RankingController(private val rankingService: RankingService) {
-    @GetMapping
-    fun getRanking() = rankingService.getTopRanking()
 }

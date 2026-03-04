@@ -26,7 +26,7 @@ export function OrderForm() {
         {['AAPL','TSLA','GOOGL','MSFT'].map(s => <option key={s}>{s}</option>)}
       </select>
       <input className="border p-1 mr-2 w-16" type="number" value={quantity} onChange={e => setQuantity(+e.target.value)} />
-      <select className="border p-1 mr-2" value={orderType} onChange={e => setOrderType(e.target.value as any)}>
+      <select className="border p-1 mr-2" value={orderType} onChange={e => setOrderType(e.target.value as 'BUY' | 'SELL')}>
         <option>BUY</option><option>SELL</option>
       </select>
       <button className="bg-blue-500 text-white px-3 py-1 rounded" onClick={submit}>Submit</button>
