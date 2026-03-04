@@ -12,9 +12,8 @@ class PricePoller(
     private val restTemplate: RestTemplate,
     @Value("\${alphavantage.api-key}") private val apiKey: String,
     @Value("\${alphavantage.base-url}") private val baseUrl: String,
-    @Value("\${stockflow.tracked-symbols}") private val symbols: List<String>
+    @Value("\${stockflow.tracked-symbols}") private val symbols: List<String>,
 ) {
-
     private val log = LoggerFactory.getLogger(javaClass)
 
     @Scheduled(fixedDelay = 15000) // 15초마다 (무료 API 한도 고려)
@@ -25,12 +24,14 @@ class PricePoller(
                 val response = restTemplate.getForObject(url, Map::class.java)
                 val quote = (response?.get("Global Quote") as? Map<*, *>) ?: return@forEach
 
-                val event = PriceEvent(
-                    symbol = symbol,
-                    price = (quote["05. price"] as? String)?.toDoubleOrNull() ?: 0.0,
-                    change = (quote["10. change percent"] as? String)
-                        ?.replace("%", "")?.toDoubleOrNull() ?: 0.0
-                )
+                val event =
+                    PriceEvent(
+                        symbol = symbol,
+                        price = (quote["05. price"] as? String)?.toDoubleOrNull() ?: 0.0,
+                        change =
+                            (quote["10. change percent"] as? String)
+                                ?.replace("%", "")?.toDoubleOrNull() ?: 0.0,
+                    )
                 priceProducer.send(event)
                 log.info("Polled $symbol: ${event.price}")
             } catch (e: Exception) {

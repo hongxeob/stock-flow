@@ -11,7 +11,7 @@ import kotlin.random.Random
 @Service
 class MatchingService(
     private val kafkaTemplate: KafkaTemplate<String, Any>,
-    private val orderRepository: OrderRepository
+    private val orderRepository: OrderRepository,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
@@ -28,8 +28,18 @@ class MatchingService(
         if (isMatchFailed) {
             // 학습 포인트: 체결 실패 → MATCH_FAILED 발행 → BalanceService가 보상
             log.warn("Match failed for order: ${event.orderId}")
-            kafkaTemplate.send("trading-events", event.userId,
-                TradingEvent(TradingEventType.MATCH_FAILED, event.orderId, event.userId, event.symbol, event.quantity, price = event.price, reason = "NO_COUNTERPART")
+            kafkaTemplate.send(
+                "trading-events",
+                event.userId,
+                TradingEvent(
+                    TradingEventType.MATCH_FAILED,
+                    event.orderId,
+                    event.userId,
+                    event.symbol,
+                    event.quantity,
+                    price = event.price,
+                    reason = "NO_COUNTERPART",
+                ),
             )
             return
         }
@@ -39,8 +49,10 @@ class MatchingService(
             orderRepository.save(order)
         }
 
-        kafkaTemplate.send("trading-events", event.userId,
-            TradingEvent(TradingEventType.ORDER_MATCHED, event.orderId, event.userId, event.symbol, event.quantity, price = event.price)
+        kafkaTemplate.send(
+            "trading-events",
+            event.userId,
+            TradingEvent(TradingEventType.ORDER_MATCHED, event.orderId, event.userId, event.symbol, event.quantity, price = event.price),
         )
         log.info("Order matched: ${event.orderId} at ${event.price}")
     }

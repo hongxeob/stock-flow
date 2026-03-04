@@ -4,11 +4,11 @@ package com.stockflow.trading
 enum class TradingEventType {
     ORDER_PLACED,
     BALANCE_DEDUCTED,
-    BALANCE_FAILED,    // 보상: 주문 취소
+    BALANCE_FAILED, // 보상: 주문 취소
     ORDER_MATCHED,
-    MATCH_FAILED,      // 보상: 잔고 환불
+    MATCH_FAILED, // 보상: 잔고 환불
     BALANCE_REFUNDED,
-    PORTFOLIO_UPDATED
+    PORTFOLIO_UPDATED,
 }
 
 data class TradingEvent(
@@ -19,5 +19,5 @@ data class TradingEvent(
     val quantity: Int,
     val price: Double = 0.0,
     val reason: String = "",
-    val timestamp: Long = System.currentTimeMillis()
+    val timestamp: Long = System.currentTimeMillis(),
 )

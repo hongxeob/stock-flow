@@ -7,7 +7,6 @@ import org.springframework.stereotype.Component
 
 @Component
 class PriceCacheConsumer(private val redisTemplate: RedisTemplate<String, Any>) {
-
     private val log = LoggerFactory.getLogger(javaClass)
 
     // 📌 학습 포인트: groupId = "price-cache-group"
@@ -15,17 +14,20 @@ class PriceCacheConsumer(private val redisTemplate: RedisTemplate<String, Any>) 
     @KafkaListener(
         topics = ["stock-prices"],
         groupId = "price-cache-group",
-        containerFactory = "kafkaListenerContainerFactory"
+        containerFactory = "kafkaListenerContainerFactory",
     )
     fun consume(event: PriceEvent) {
         // Redis Hash로 최신 시세 저장
         // key: price:AAPL, field: price/change/timestamp
         val key = "price:${event.symbol}"
-        redisTemplate.opsForHash<String, Any>().putAll(key, mapOf(
-            "price" to event.price,
-            "change" to event.change,
-            "timestamp" to event.timestamp
-        ))
+        redisTemplate.opsForHash<String, Any>().putAll(
+            key,
+            mapOf(
+                "price" to event.price,
+                "change" to event.change,
+                "timestamp" to event.timestamp,
+            ),
+        )
         log.debug("Cached price: ${event.symbol} = ${event.price}")
     }
 }

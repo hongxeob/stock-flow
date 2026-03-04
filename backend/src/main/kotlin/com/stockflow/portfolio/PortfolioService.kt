@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service
 
 @Service
 class PortfolioService(private val portfolioRepository: PortfolioRepository) {
-
     private val log = LoggerFactory.getLogger(javaClass)
 
     @KafkaListener(topics = ["trading-events"], groupId = "portfolio-group")
@@ -22,12 +21,14 @@ class PortfolioService(private val portfolioRepository: PortfolioRepository) {
             existing.quantity = totalQty
             portfolioRepository.save(existing)
         } else {
-            portfolioRepository.save(Portfolio(
-                userId = event.userId,
-                symbol = event.symbol,
-                quantity = event.quantity,
-                avgPrice = event.price
-            ))
+            portfolioRepository.save(
+                Portfolio(
+                    userId = event.userId,
+                    symbol = event.symbol,
+                    quantity = event.quantity,
+                    avgPrice = event.price,
+                ),
+            )
         }
         log.info("Portfolio updated for ${event.userId}: ${event.symbol} x${event.quantity}")
     }

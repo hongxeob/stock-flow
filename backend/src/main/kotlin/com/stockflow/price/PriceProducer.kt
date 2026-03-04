@@ -1,6 +1,5 @@
 package com.stockflow.price
 
-import org.apache.kafka.clients.producer.ProducerRecord
 import org.slf4j.LoggerFactory
 import org.springframework.kafka.core.KafkaTemplate
 import org.springframework.kafka.support.SendResult
@@ -8,7 +7,6 @@ import org.springframework.stereotype.Component
 
 @Component
 class PriceProducer(private val kafkaTemplate: KafkaTemplate<String, Any>) {
-
     private val log = LoggerFactory.getLogger(javaClass)
 
     // 📌 학습 포인트: key=symbol → 같은 종목은 항상 같은 파티션

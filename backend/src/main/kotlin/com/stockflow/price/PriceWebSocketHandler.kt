@@ -11,7 +11,6 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 @Component
 class PriceWebSocketHandler(private val objectMapper: ObjectMapper) : TextWebSocketHandler() {
-
     private val log = LoggerFactory.getLogger(javaClass)
     private val sessions = CopyOnWriteArrayList<WebSocketSession>()
 
@@ -19,7 +18,10 @@ class PriceWebSocketHandler(private val objectMapper: ObjectMapper) : TextWebSoc
         sessions.add(session)
     }
 
-    override fun afterConnectionClosed(session: WebSocketSession, status: org.springframework.web.socket.CloseStatus) {
+    override fun afterConnectionClosed(
+        session: WebSocketSession,
+        status: org.springframework.web.socket.CloseStatus,
+    ) {
         sessions.remove(session)
     }
 

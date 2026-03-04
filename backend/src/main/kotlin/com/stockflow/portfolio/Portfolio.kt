@@ -1,6 +1,9 @@
 package com.stockflow.portfolio
 
-import jakarta.persistence.*
+import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
 
 @Entity
 data class Portfolio(
@@ -9,5 +12,5 @@ data class Portfolio(
     val userId: String,
     val symbol: String,
     var quantity: Int,
-    var avgPrice: Double
+    var avgPrice: Double,
 )

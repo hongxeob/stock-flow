@@ -8,12 +8,13 @@ import org.springframework.test.context.TestPropertySource
 
 @SpringBootTest
 @EmbeddedKafka(partitions = 10, topics = ["stock-prices"])
-@TestPropertySource(properties = [
-    "spring.kafka.bootstrap-servers=\${spring.embedded.kafka.brokers}",
-    "alphavantage.api-key=demo"
-])
+@TestPropertySource(
+    properties = [
+        "spring.kafka.bootstrap-servers=\${spring.embedded.kafka.brokers}",
+        "alphavantage.api-key=demo",
+    ],
+)
 class PricePipelineTest {
-
     @Autowired
     lateinit var priceProducer: PriceProducer
 

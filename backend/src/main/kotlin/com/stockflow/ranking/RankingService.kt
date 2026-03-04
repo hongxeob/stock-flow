@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service
 @Service
 class RankingService(
     private val portfolioRepository: PortfolioRepository,
-    private val redisTemplate: RedisTemplate<String, Any>
+    private val redisTemplate: RedisTemplate<String, Any>,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
     private val rankingKey = "ranking:profit"
@@ -17,15 +17,18 @@ class RankingService(
     // 📌 학습 포인트: Redis Sorted Set — ZADD로 점수 업데이트, ZREVRANGE로 랭킹 조회
     @Scheduled(fixedDelay = 30000)
     fun updateRanking() {
-        val users = portfolioRepository.findAll()
-            .groupBy { it.userId }
+        val users =
+            portfolioRepository.findAll()
+                .groupBy { it.userId }
 
         users.forEach { (userId, holdings) ->
-            val totalProfitRate = holdings.sumOf { holding ->
-                val currentPrice = redisTemplate.opsForHash<String, Any>()
-                    .get("price:${holding.symbol}", "price")?.toString()?.toDoubleOrNull() ?: holding.avgPrice
-                ((currentPrice - holding.avgPrice) / holding.avgPrice) * 100
-            } / holdings.size
+            val totalProfitRate =
+                holdings.sumOf { holding ->
+                    val currentPrice =
+                        redisTemplate.opsForHash<String, Any>()
+                            .get("price:${holding.symbol}", "price")?.toString()?.toDoubleOrNull() ?: holding.avgPrice
+                    ((currentPrice - holding.avgPrice) / holding.avgPrice) * 100
+                } / holdings.size
 
             redisTemplate.opsForZSet().add(rankingKey, userId, totalProfitRate)
             log.debug("Ranking updated: $userId = $totalProfitRate%")
