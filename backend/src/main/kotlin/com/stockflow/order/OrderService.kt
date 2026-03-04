@@ -14,6 +14,10 @@ class OrderService(
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
+    fun getOrder(id: String): Order? = orderRepository.findById(id).orElse(null)
+
+    fun getOrdersByUser(userId: String): List<Order> = orderRepository.findByUserId(userId)
+
     fun placeOrder(request: OrderRequest): Order {
         val order =
             orderRepository.save(

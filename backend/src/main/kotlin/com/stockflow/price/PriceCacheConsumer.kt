@@ -29,5 +29,15 @@ class PriceCacheConsumer(private val redisTemplate: RedisTemplate<String, Any>) 
             ),
         )
         log.debug("Cached price: ${event.symbol} = ${event.price}")
+
+        // Append to history list (newest first)
+        val historyKey = "price:${event.symbol}:history"
+        redisTemplate.opsForList().leftPush(historyKey, mapOf(
+            "price" to event.price,
+            "change" to event.change,
+            "timestamp" to event.timestamp
+        ))
+        // Keep only last 200 entries
+        redisTemplate.opsForList().trim(historyKey, 0, 199)
     }
 }

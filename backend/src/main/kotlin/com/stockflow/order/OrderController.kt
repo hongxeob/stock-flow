@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 
 @CrossOrigin(origins = ["http://localhost:3000"])
@@ -24,6 +25,14 @@ class OrderController(private val orderService: OrderService) {
     fun getOrder(
         @PathVariable id: String,
     ): ResponseEntity<Order> {
-        return ResponseEntity.notFound().build()
+        val order = orderService.getOrder(id)
+        return if (order != null) ResponseEntity.ok(order) else ResponseEntity.notFound().build()
+    }
+
+    @GetMapping
+    fun getOrdersByUser(
+        @RequestParam userId: String,
+    ): ResponseEntity<List<Order>> {
+        return ResponseEntity.ok(orderService.getOrdersByUser(userId))
     }
 }
