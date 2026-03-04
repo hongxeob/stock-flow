@@ -1,5 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react'
+import { API_BASE_URL } from '../lib/constants'
 
 interface Position {
   symbol: string
@@ -22,7 +23,7 @@ export function Portfolio({ userId = '' }: PortfolioProps) {
       return
     }
     setLoading(true)
-    fetch('http://localhost:8080/api/portfolio/' + userId)
+    fetch(`${API_BASE_URL}/api/portfolio/${userId}`)
       .then(res => res.json())
       .then(data => setPositions(data))
       .catch(() => setPositions([]))

@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
 import { useWebSocket, PriceEvent } from './hooks/useWebSocket'
+import { SYMBOLS } from './lib/constants'
 import { OrderForm } from './components/OrderForm'
 import { Leaderboard } from './components/Leaderboard'
 import { PriceChart } from './components/PriceChart'
@@ -14,35 +15,36 @@ export default function Dashboard() {
   const [userId, setUserId] = useState('')
   const [historicalData, setHistoricalData] = useState<Record<string, PriceEvent[]>>({})
   const [sidebarOpen, setSidebarOpen] = useState(true)
-  
-  // Track previous prices for animation
+  // Stable mock volumes — initialized once, never re-roll on render
+  const [volumes] = useState<Record<string, number>>(() =>
+    Object.fromEntries(SYMBOLS.map(s => [s, Math.random() * 5 + 1]))
+  )
+
   const prevPricesRef = useRef<Record<string, number>>({})
   const [priceFlash, setPriceFlash] = useState<Record<string, 'up' | 'down' | null>>({})
 
   useEffect(() => {
     Object.entries(prices).forEach(([symbol, data]) => {
-      // Update historical data for charts
-      setHistoricalData(prev => {
-        const symbolHistory = prev[symbol] || []
-        // Keep last 100 data points
-        const updatedHistory = [...symbolHistory, data].slice(-100)
-        return { ...prev, [symbol]: updatedHistory }
-      })
+      // Only accumulate live history for the active symbol — others load from API on demand
+      if (symbol === activeSymbol) {
+        setHistoricalData(prev => {
+          const symbolHistory = prev[symbol] || []
+          return { ...prev, [symbol]: [...symbolHistory, data].slice(-100) }
+        })
+      }
 
-      // Handle price flash animation
+      // Flash animation applies to all price cards
       const prevPrice = prevPricesRef.current[symbol]
       if (prevPrice !== undefined && prevPrice !== data.price) {
         const direction = data.price > prevPrice ? 'up' : 'down'
         setPriceFlash(prev => ({ ...prev, [symbol]: direction }))
-        
-        // Reset flash after animation duration
         setTimeout(() => {
           setPriceFlash(prev => ({ ...prev, [symbol]: null }))
         }, 1000)
       }
       prevPricesRef.current[symbol] = data.price
     })
-  }, [prices])
+  }, [prices, activeSymbol])
 
   return (
     <ToastContainer>
@@ -123,14 +125,9 @@ export default function Dashboard() {
             {/* Price Cards Horizontal Scroll */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {Object.keys(prices).length === 0 ? (
-                <>
-                  <CardSkeleton />
-                  <CardSkeleton />
-                  <CardSkeleton />
-                  <CardSkeleton />
-                </>
+                SYMBOLS.map(s => <CardSkeleton key={s} />)
               ) : (
-                ['AAPL', 'TSLA', 'GOOGL', 'MSFT'].map((symbol) => {
+                SYMBOLS.map((symbol) => {
                   const data = prices[symbol] || { price: 0, change: 0 }
                   const isUp = data.change >= 0
                   const flash = priceFlash[symbol]
@@ -168,7 +165,7 @@ export default function Dashboard() {
                       <div className="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-gray-800/50 text-[10px] uppercase font-bold tracking-widest text-gray-500">
                         <div>
                           <p>Volume</p>
-                          <p className="text-gray-300 font-mono">{(Math.random() * 5 + 1).toFixed(1)}M</p>
+                          <p className="text-gray-300 font-mono">{volumes[symbol]?.toFixed(1)}M</p>
                         </div>
                         <div>
                           <p>Bid/Ask</p>

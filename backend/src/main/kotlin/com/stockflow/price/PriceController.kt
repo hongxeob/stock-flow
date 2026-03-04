@@ -13,7 +13,7 @@ class PriceController(private val redisTemplate: RedisTemplate<String, Any>) {
     fun getCurrentPrices(
         @RequestParam(defaultValue = "AAPL,TSLA,GOOGL,MSFT") symbols: String
     ): ResponseEntity<Map<String, Map<String, Any?>>> {
-        val result = symbols.split(",").associate { symbol ->
+        val result = symbols.split(",").map { it.trim() }.filter { it.isNotEmpty() }.associate { symbol ->
             val key = "price:$symbol"
             val hash = redisTemplate.opsForHash<String, Any>().entries(key)
             symbol to hash

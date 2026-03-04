@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState, useCallback } from 'react'
 import { RowSkeleton } from './LoadingSkeleton'
+import { API_BASE_URL } from '../lib/constants'
 
 interface RankEntry { 
   rank: number; 
@@ -17,14 +18,11 @@ export function Leaderboard() {
     if (isInitial) setLoading(true)
     else setRefreshing(true)
 
-    fetch('http://localhost:8080/api/ranking')
+    fetch(`${API_BASE_URL}/api/ranking`)
       .then(r => r.json())
-      .then(data => {
-        setRanking(data.slice(0, 10))
-        setLoading(false)
-        setRefreshing(false)
-      })
-      .catch(() => {
+      .then(data => setRanking(data.slice(0, 10)))
+      .catch(() => {})
+      .finally(() => {
         setLoading(false)
         setRefreshing(false)
       })

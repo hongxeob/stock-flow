@@ -1,5 +1,6 @@
 'use client'
 import { useState, useMemo } from 'react'
+import { API_BASE_URL, SYMBOLS } from '../lib/constants'
 
 interface OrderFormProps {
   prices?: Record<string, { price: number }>
@@ -27,7 +28,7 @@ export function OrderForm({ prices = {}, onUserIdChange }: OrderFormProps) {
     setStatus('')
     
     try {
-      const res = await fetch('http://localhost:8080/api/orders', {
+      const res = await fetch(`${API_BASE_URL}/api/orders`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId, symbol, quantity, orderType })
@@ -79,7 +80,7 @@ export function OrderForm({ prices = {}, onUserIdChange }: OrderFormProps) {
               value={symbol} 
               onChange={e => setSymbol(e.target.value)}
             >
-              {['AAPL','TSLA','GOOGL','MSFT'].map(s => <option key={s}>{s}</option>)}
+              {SYMBOLS.map(s => <option key={s}>{s}</option>)}
             </select>
           </div>
           <div className="space-y-1.5">

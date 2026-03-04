@@ -59,31 +59,24 @@ export function PriceChart({ symbol, events }: PriceChartProps) {
   useEffect(() => {
     if (!seriesRef.current) return
 
-    // Merge history + live events, deduplicate by timestamp
-    const liveForSymbol = events.filter(e => e.symbol === symbol)
-    const allEvents = [...history, ...liveForSymbol]
-
+    // Merge history + live events, deduplicate by second-level timestamp
+    const allEvents = [...history, ...events]
     const seen = new Set<number>()
     const data: LineData[] = allEvents
-      .map(e => ({
-        time: (Math.floor(e.timestamp / 1000)) as any,
-        value: e.price,
-        _ts: e.timestamp,
-      }))
-      .sort((a, b) => a._ts - b._ts)
+      .map(e => ({ time: Math.floor(e.timestamp / 1000) as any, value: e.price }))
+      .sort((a, b) => (a.time as number) - (b.time as number))
       .filter(e => {
         if (seen.has(e.time as number)) return false
         seen.add(e.time as number)
         return true
       })
-      .map(({ time, value }) => ({ time, value }))
 
     if (data.length > 0) {
       seriesRef.current.setData(data)
     }
   }, [events, history, symbol])
 
-  const latest = events.filter(e => e.symbol === symbol).at(-1) ?? history.at(-1)
+  const latest = events.at(-1) ?? history.at(-1)
   const currentPrice = latest?.price
   const currentChange = latest?.change ?? 0
   const isPositive = currentChange >= 0

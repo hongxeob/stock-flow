@@ -1,5 +1,5 @@
 'use client'
-import { useState, useCallback, useEffect, createContext, useContext } from 'react'
+import { useState, useCallback, useEffect, useRef, createContext, useContext } from 'react'
 
 interface Toast {
   id: string
@@ -23,13 +23,19 @@ export function useToast() {
 
 export function ToastContainer({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([])
+  const timeoutsRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({})
+
+  useEffect(() => {
+    return () => { Object.values(timeoutsRef.current).forEach(clearTimeout) }
+  }, [])
 
   const showToast = useCallback((message: string, type: 'success' | 'error' | 'info') => {
     const id = Math.random().toString(36).substring(2, 9)
     setToasts((prev) => [...prev, { id, message, type }])
 
-    setTimeout(() => {
+    timeoutsRef.current[id] = setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id))
+      delete timeoutsRef.current[id]
     }, 4000)
   }, [])
 

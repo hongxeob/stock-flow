@@ -17,27 +17,20 @@ class PriceCacheConsumer(private val redisTemplate: RedisTemplate<String, Any>) 
         containerFactory = "kafkaListenerContainerFactory",
     )
     fun consume(event: PriceEvent) {
-        // Redis Hash로 최신 시세 저장
-        // key: price:AAPL, field: price/change/timestamp
-        val key = "price:${event.symbol}"
-        redisTemplate.opsForHash<String, Any>().putAll(
-            key,
-            mapOf(
-                "price" to event.price,
-                "change" to event.change,
-                "timestamp" to event.timestamp,
-            ),
-        )
-        log.debug("Cached price: ${event.symbol} = ${event.price}")
-
-        // Append to history list (newest first)
-        val historyKey = "price:${event.symbol}:history"
-        redisTemplate.opsForList().leftPush(historyKey, mapOf(
+        val priceData = mapOf(
             "price" to event.price,
             "change" to event.change,
-            "timestamp" to event.timestamp
-        ))
-        // Keep only last 200 entries
+            "timestamp" to event.timestamp,
+        )
+
+        // Redis Hash로 최신 시세 저장
+        redisTemplate.opsForHash<String, Any>().putAll("price:${event.symbol}", priceData)
+
+        // Append to history list (newest first), keep last 200 entries
+        val historyKey = "price:${event.symbol}:history"
+        redisTemplate.opsForList().leftPush(historyKey, priceData)
         redisTemplate.opsForList().trim(historyKey, 0, 199)
+
+        log.debug("Cached price: ${event.symbol} = ${event.price}")
     }
 }
