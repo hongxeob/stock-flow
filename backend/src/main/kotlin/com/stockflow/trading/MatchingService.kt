@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.kafka.annotation.KafkaListener
 import org.springframework.kafka.core.KafkaTemplate
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import kotlin.random.Random
 
 @Service
@@ -16,6 +17,7 @@ class MatchingService(
     private val log = LoggerFactory.getLogger(javaClass)
 
     // 학습 포인트: trading-events 토픽에서 BALANCE_DEDUCTED만 처리
+    @Transactional
     @KafkaListener(topics = ["trading-events"], groupId = "matching-group")
     fun onBalanceDeducted(event: TradingEvent) {
         if (event.type != TradingEventType.BALANCE_DEDUCTED) return

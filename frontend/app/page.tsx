@@ -11,6 +11,7 @@ import { ToastContainer } from './components/Toast'
 
 export default function Dashboard() {
   const prices = useWebSocket()
+  const [activeTab, setActiveTab] = useState('Dashboard')
   const [activeSymbol, setActiveSymbol] = useState('AAPL')
   const [userId, setUserId] = useState('')
   const [historicalData, setHistoricalData] = useState<Record<string, PriceEvent[]>>({})
@@ -46,6 +47,64 @@ export default function Dashboard() {
     })
   }, [prices, activeSymbol])
 
+  const renderContent = () => {
+    switch (activeTab) {
+      case 'Dashboard':
+      case 'Trading':
+        return (
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
+            <div className="xl:col-span-2 space-y-8">
+              {/* Main Chart */}
+              <PriceChart symbol={activeSymbol} events={historicalData[activeSymbol] || []} />
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {/* Order Form */}
+                <OrderForm prices={prices} onUserIdChange={setUserId} />
+
+                {/* Portfolio Summary */}
+                <Portfolio userId={userId} prices={prices} />
+              </div>
+            </div>
+            
+            <div className="xl:col-span-1">
+              {/* Leaderboard */}
+              <Leaderboard />
+            </div>
+          </div>
+        )
+      case 'Analytics':
+        return (
+          <div className="flex flex-col items-center justify-center h-[60vh] text-gray-500">
+             <div className="w-20 h-20 rounded-full bg-blue-600/10 flex items-center justify-center mb-6">
+               <svg className="w-10 h-10 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+             </div>
+             <h3 className="text-xl font-bold text-white mb-2">Advanced Analytics</h3>
+             <p className="max-w-md text-center">In-depth market analysis and predictive modeling tools are coming soon to Pro Tier accounts.</p>
+          </div>
+        )
+      case 'Wallet':
+        return (
+           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+             <Portfolio userId={userId} prices={prices} />
+             <div className="trading-card p-8 flex flex-col justify-center gap-6">
+                <h2 className="text-2xl font-bold">Fiat Balance</h2>
+                <div className="text-5xl font-mono font-black">$240,582.00</div>
+                <div className="flex gap-4">
+                  <button className="flex-grow py-4 rounded-2xl bg-blue-600 font-bold hover:bg-blue-500 transition-all">Deposit</button>
+                  <button className="flex-grow py-4 rounded-2xl bg-[#1e222d] font-bold border border-gray-800 hover:bg-white/5 transition-all">Withdraw</button>
+                </div>
+             </div>
+           </div>
+        )
+      default:
+        return (
+          <div className="flex items-center justify-center h-[60vh] text-gray-500">
+            Select a tab to view content
+          </div>
+        )
+    }
+  }
+
   return (
     <ToastContainer>
       <div className="flex h-screen overflow-hidden bg-[#0f1117] text-gray-100">
@@ -60,7 +119,8 @@ export default function Dashboard() {
             {['Dashboard', 'Trading', 'Analytics', 'Wallet', 'Settings'].map((item, idx) => (
               <button 
                 key={item} 
-                className={`w-full flex items-center gap-4 p-3 rounded-xl transition-all ${idx === 0 ? 'bg-blue-600/10 text-blue-500 font-bold' : 'text-gray-500 hover:bg-white/5 hover:text-white'}`}
+                onClick={() => setActiveTab(item)}
+                className={`w-full flex items-center gap-4 p-3 rounded-xl transition-all ${activeTab === item ? 'bg-blue-600/10 text-blue-500 font-bold' : 'text-gray-500 hover:bg-white/5 hover:text-white'}`}
               >
                 <div className="w-5 h-5 flex items-center justify-center">
                   {idx === 0 && <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>}
@@ -124,79 +184,59 @@ export default function Dashboard() {
           <main className="flex-grow overflow-y-auto p-8 space-y-8 scroll-smooth">
             {/* Price Cards Horizontal Scroll */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {Object.keys(prices).length === 0 ? (
-                SYMBOLS.map(s => <CardSkeleton key={s} />)
-              ) : (
-                SYMBOLS.map((symbol) => {
-                  const data = prices[symbol] || { price: 0, change: 0 }
-                  const isUp = data.change >= 0
-                  const flash = priceFlash[symbol]
-                  
-                  return (
-                    <div 
-                      key={symbol} 
-                      onClick={() => setActiveSymbol(symbol)}
-                      className={`trading-card p-5 cursor-pointer transition-all hover:scale-[1.02] hover:shadow-2xl hover:border-white/20 relative overflow-hidden group ${activeSymbol === symbol ? 'ring-2 ring-blue-600/50 border-blue-600/50' : ''} ${flash === 'up' ? 'animate-price-up' : flash === 'down' ? 'animate-price-down' : ''}`}
-                    >
-                      <div className="flex justify-between items-start mb-4">
-                        <div className="flex items-center gap-3">
-                          <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm ${isUp ? 'bg-emerald-500/10 text-emerald-500' : 'bg-rose-500/10 text-rose-500'}`}>
-                            {symbol.substring(0, 2)}
-                          </div>
-                          <div>
-                            <h3 className="font-bold">{symbol}</h3>
-                            <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest">{isUp ? 'Bullish' : 'Bearish'}</p>
-                          </div>
-                        </div>
-                        <div className="h-6 w-12 flex items-end">
-                           <svg viewBox="0 0 100 40" className={`w-full h-full fill-none stroke-2 ${isUp ? 'stroke-emerald-500' : 'stroke-rose-500'}`}>
-                             <path d={isUp ? "M0 35 L20 30 L40 32 L60 15 L80 18 L100 5" : "M0 5 L20 15 L40 12 L60 30 L80 28 L100 35"} />
-                           </svg>
-                        </div>
-                      </div>
-                      
-                      <div className="flex items-baseline gap-2 mb-1">
-                        <span className="text-3xl font-mono font-black tracking-tight">${data.price.toFixed(2)}</span>
-                        <span className={`text-xs font-bold px-1.5 py-0.5 rounded ${isUp ? 'bg-emerald-500/20 text-emerald-500' : 'bg-rose-500/20 text-rose-500'}`}>
-                          {isUp ? '+' : ''}{data.change.toFixed(2)}%
-                        </span>
-                      </div>
-                      
-                      <div className="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-gray-800/50 text-[10px] uppercase font-bold tracking-widest text-gray-500">
-                        <div>
-                          <p>Volume</p>
-                          <p className="text-gray-300 font-mono">{volumes[symbol]?.toFixed(1)}M</p>
+              {SYMBOLS.map((symbol) => {
+                const data = prices[symbol]
+                if (!data) return <CardSkeleton key={symbol} />
+                
+                const isUp = data.change >= 0
+                const flash = priceFlash[symbol]
+                
+                return (
+                  <div 
+                    key={symbol} 
+                    onClick={() => setActiveSymbol(symbol)}
+                    className={`trading-card p-5 cursor-pointer transition-all hover:scale-[1.02] hover:shadow-2xl hover:border-white/20 relative overflow-hidden group ${activeSymbol === symbol ? 'ring-2 ring-blue-600/50 border-blue-600/50' : ''} ${flash === 'up' ? 'animate-price-up' : flash === 'down' ? 'animate-price-down' : ''}`}
+                  >
+                    <div className="flex justify-between items-start mb-4">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm ${isUp ? 'bg-emerald-500/10 text-emerald-500' : 'bg-rose-500/10 text-rose-500'}`}>
+                          {symbol.substring(0, 2)}
                         </div>
                         <div>
-                          <p>Bid/Ask</p>
-                          <p className="text-gray-300 font-mono">{(data.price - 0.02).toFixed(2)} / {(data.price + 0.01).toFixed(2)}</p>
+                          <h3 className="font-bold">{symbol}</h3>
+                          <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest">{isUp ? 'Bullish' : 'Bearish'}</p>
                         </div>
+                      </div>
+                      <div className="h-6 w-12 flex items-end">
+                         <svg viewBox="0 0 100 40" className={`w-full h-full fill-none stroke-2 ${isUp ? 'stroke-emerald-500' : 'stroke-rose-500'}`}>
+                           <path d={isUp ? "M0 35 L20 30 L40 32 L60 15 L80 18 L100 5" : "M0 5 L20 15 L40 12 L60 30 L80 28 L100 35"} />
+                         </svg>
                       </div>
                     </div>
-                  )
-                })
-              )}
+                    
+                    <div className="flex items-baseline gap-2 mb-1">
+                      <span className="text-3xl font-mono font-black tracking-tight">${data.price.toFixed(2)}</span>
+                      <span className={`text-xs font-bold px-1.5 py-0.5 rounded ${isUp ? 'bg-emerald-500/20 text-emerald-500' : 'bg-rose-500/20 text-rose-500'}`}>
+                        {isUp ? '+' : ''}{data.change.toFixed(2)}%
+                      </span>
+                    </div>
+                    
+                    <div className="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-gray-800/50 text-[10px] uppercase font-bold tracking-widest text-gray-500">
+                      <div>
+                        <p>Volume</p>
+                        <p className="text-gray-300 font-mono">{volumes[symbol]?.toFixed(1)}M</p>
+                      </div>
+                      <div>
+                        <p>Bid/Ask</p>
+                        <p className="text-gray-300 font-mono">{(data.price - 0.02).toFixed(2)} / {(data.price + 0.01).toFixed(2)}</p>
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
             </div>
 
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
-              <div className="xl:col-span-2 space-y-8">
-                {/* Main Chart */}
-                <PriceChart symbol={activeSymbol} events={historicalData[activeSymbol] || []} />
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  {/* Order Form */}
-                  <OrderForm prices={prices} onUserIdChange={setUserId} />
-
-                  {/* Portfolio Summary */}
-                  <Portfolio userId={userId} />
-                </div>
-              </div>
-              
-              <div className="xl:col-span-1">
-                {/* Leaderboard */}
-                <Leaderboard />
-              </div>
-            </div>
+            {renderContent()}
           </main>
         </div>
       </div>

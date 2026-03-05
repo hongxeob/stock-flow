@@ -11,9 +11,10 @@ interface Position {
 
 interface PortfolioProps {
   userId?: string
+  prices?: Record<string, { price: number }>
 }
 
-export function Portfolio({ userId = '' }: PortfolioProps) {
+export function Portfolio({ userId = '', prices = {} }: PortfolioProps) {
   const [positions, setPositions] = useState<Position[]>([])
   const [loading, setLoading] = useState(false)
 
@@ -25,10 +26,16 @@ export function Portfolio({ userId = '' }: PortfolioProps) {
     setLoading(true)
     fetch(`${API_BASE_URL}/api/portfolio/${userId}`)
       .then(res => res.json())
-      .then(data => setPositions(data))
+      .then(data => {
+        const mapped = data.map((p: any) => ({
+          ...p,
+          currentPrice: prices[p.symbol]?.price || p.avgPrice
+        }))
+        setPositions(mapped)
+      })
       .catch(() => setPositions([]))
       .finally(() => setLoading(false))
-  }, [userId])
+  }, [userId, prices])
 
   if (!userId) {
     return (

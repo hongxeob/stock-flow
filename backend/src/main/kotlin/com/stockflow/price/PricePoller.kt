@@ -16,7 +16,7 @@ class PricePoller(
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
-    @Scheduled(fixedDelay = 15000) // 15초마다 (무료 API 한도 고려)
+    @Scheduled(fixedDelay = 60000) // 60초마다 — Alpha Vantage 무료 분당 5회 한도 내 (4종목)
     fun poll() {
         symbols.forEach { symbol ->
             try {
